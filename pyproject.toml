@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kedi-autobench"
-version = "0.1.2"
+version = "0.1.3"
 description = "Autobench instrumentation for Kedi"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -18,7 +18,7 @@ authors = [
     {email = "yigit@neurograph.net"},
 ]
 dependencies = [
-    "autobench>=0.6,<0.7",
+    "autobench>=0.6.1,<0.7",
     "kedi>=0.1.1,<0.2",
 ]
 
@@ -27,7 +27,7 @@ Repository = "https://github.com/kedi-lang/kedi-autobench"
 Issues = "https://github.com/kedi-lang/kedi-autobench/issues"
 
 [project.optional-dependencies]
-pydantic-ai = ["pydantic-ai==2.66.0"]
+pydantic-ai = ["pydantic-ai>=2.66.0,<2.79"]
 
 [project.scripts]
 kedi-autobench-terminal-bench = "kedi_autobench.terminal_bench.cli:main"
