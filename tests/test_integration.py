@@ -702,7 +702,9 @@ async def test_real_kedi_pydantic_run_is_durable_without_duplicate_native_spans(
                 adapter = PydanticAdapter(
                     TestModel(call_tools=[], custom_output_args={"answer": "hello"})
                 )
-                runtime = compile_program(program, adapter=adapter)
+                # Agent mode: the native agent run is what this test records (Kedi 0.2 defaults
+                # to direct mode, one model request).
+                runtime = compile_program(program, agent=adapter)
                 output = runtime.run_main()
                 await ctx.checkpoint("kedi-complete")
             return TaskResult(output=output, status=TaskStatus.PASSED)
