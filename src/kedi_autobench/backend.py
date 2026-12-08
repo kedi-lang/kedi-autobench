@@ -27,6 +27,7 @@ from kedi.telemetry import (
     Attributes,
     AttributeValue,
     CaptureKind,
+    NoOpTelemetryBackend,
     SpanKind,
     SpanLevel,
     TelemetryAsset,
@@ -439,10 +440,36 @@ class AutobenchBackend:
             )
 
 
+# Model spans: Kedi asks who owns them with no other condition, so each backend can take Kedi's
+# span where it has none of its own (`direct_chat` is a direct call's model request).
+_PER_BACKEND_OPERATIONS = frozenset({"chat", "direct_chat"})
+
+
 class CompositeBackend:
     def __init__(self, previous: TelemetryBackend, autobench: AutobenchBackend) -> None:
         self._previous = previous
         self._autobench = autobench
+
+    def _backends(self) -> tuple[TelemetryBackend, ...]:
+        if isinstance(self._previous, NoOpTelemetryBackend):
+            return (self._autobench,)
+        return (self._previous, self._autobench)
+
+    def _recording(
+        self, operation: str, attributes: Attributes | None
+    ) -> tuple[TelemetryBackend, ...]:
+        """The backends that take Kedi's span: for a model span, those without their own."""
+
+        if operation != "chat":
+            return self._backends()
+        values = attributes or {}
+        adapter = values.get("kedi.adapter.name")
+        if not isinstance(adapter, str):
+            return self._backends()
+        key = "direct_chat" if values.get("kedi.agent.call.mode") == "direct" else "chat"
+        return tuple(
+            backend for backend in self._backends() if not backend.owns_native_spans(adapter, key)
+        )
 
     @contextmanager
     def start_span(
@@ -456,27 +483,20 @@ class CompositeBackend:
         attributes: Attributes | None,
     ) -> Generator[TelemetrySpan, None, None]:
         with ExitStack() as stack:
-            previous = stack.enter_context(
-                self._previous.start_span(
-                    scope=scope,
-                    name=name,
-                    operation=operation,
-                    kind=kind,
-                    level=level,
-                    attributes=attributes,
+            spans = tuple(
+                stack.enter_context(
+                    backend.start_span(
+                        scope=scope,
+                        name=name,
+                        operation=operation,
+                        kind=kind,
+                        level=level,
+                        attributes=attributes,
+                    )
                 )
+                for backend in self._recording(operation, attributes)
             )
-            autobench = stack.enter_context(
-                self._autobench.start_span(
-                    scope=scope,
-                    name=name,
-                    operation=operation,
-                    kind=kind,
-                    level=level,
-                    attributes=attributes,
-                )
-            )
-            yield CompositeSpan((previous, autobench))
+            yield CompositeSpan(spans)
 
     def current_span(self) -> TelemetrySpan:
         return CompositeSpan((self._previous.current_span(), self._autobench.current_span()))
@@ -533,6 +553,13 @@ class CompositeBackend:
         )
 
     def owns_native_spans(self, adapter_shortname: str, operation: str) -> bool:
+        if operation in _PER_BACKEND_OPERATIONS:
+            # Kedi opens the span unless every backend has its own; start_span then gives it
+            # only to those without one (kedi-otel's LangChain spans are not Autobench's).
+            return all(
+                backend.owns_native_spans(adapter_shortname, operation)
+                for backend in self._backends()
+            )
         return self._previous.owns_native_spans(
             adapter_shortname, operation
         ) or self._autobench.owns_native_spans(adapter_shortname, operation)

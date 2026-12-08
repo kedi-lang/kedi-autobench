@@ -246,8 +246,12 @@ def test_instrumentor_contract_composes_restores_and_detects_install_race(
     assert installed.capture_enabled("source_snippet") is True
     assert installed.owns_native_spans("pydantic", "run_agent") is False
     existing.native_owners.add(("custom", "chat"))
+    existing.native_owners.add(("custom", "run_agent"))
     existing.capture.add("content")
-    assert installed.owns_native_spans("custom", "chat") is True
+    # A model span Autobench has no instrumentor for is Kedi's, and goes to Autobench alone;
+    # other spans keep either backend's ownership.
+    assert installed.owns_native_spans("custom", "chat") is False
+    assert installed.owns_native_spans("custom", "run_agent") is True
     assert installed.capture_enabled("content") is True
 
     newer = RecordingBackend()
