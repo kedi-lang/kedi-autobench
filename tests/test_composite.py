@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Generator, Mapping
 from contextlib import contextmanager
-from typing import Any
+from typing import Any, cast
 
 import pytest
-from kedi.telemetry import NoOpTelemetryBackend
+from kedi.telemetry import NoOpTelemetryBackend, TelemetryBackend
 
-from kedi_autobench.backend import CompositeBackend
+from kedi_autobench.backend import AutobenchBackend, CompositeBackend
 
 
 class _Backend:
@@ -28,6 +28,11 @@ class _Backend:
 
 OTEL_LANGCHAIN = {"langchain": frozenset({"chat", "direct_chat"})}
 PYDANTIC = {"pydantic": frozenset({"run_agent", "chat", "call_tool"})}
+
+
+def _composite(previous: object, autobench: _Backend) -> CompositeBackend:
+    """A composite over fakes that have only the two methods CompositeBackend uses here."""
+    return CompositeBackend(cast(TelemetryBackend, previous), cast(AutobenchBackend, autobench))
 
 
 def _chat(composite: CompositeBackend, adapter: str, mode: str | None) -> None:
@@ -50,7 +55,7 @@ def _chat(composite: CompositeBackend, adapter: str, mode: str | None) -> None:
 )
 def test_a_model_span_one_backend_owns_goes_to_the_other(mode: str | None, key: str) -> None:
     otel, autobench = _Backend(OTEL_LANGCHAIN), _Backend({})
-    composite = CompositeBackend(otel, autobench)  # type: ignore[arg-type]
+    composite = _composite(otel, autobench)
     # Autobench has no LangChain instrumentor, so Kedi must open the span.
     assert composite.owns_native_spans("langchain", key) is False
     _chat(composite, "langchain", mode)
@@ -58,13 +63,13 @@ def test_a_model_span_one_backend_owns_goes_to_the_other(mode: str | None, key: 
 
 
 def test_a_model_span_every_backend_owns_is_not_opened() -> None:
-    composite = CompositeBackend(_Backend(PYDANTIC), _Backend(PYDANTIC))  # type: ignore[arg-type]
+    composite = _composite(_Backend(PYDANTIC), _Backend(PYDANTIC))
     assert composite.owns_native_spans("pydantic", "chat") is True
 
 
 def test_a_model_span_nobody_owns_goes_to_both() -> None:
     otel, autobench = _Backend({}), _Backend({})
-    composite = CompositeBackend(otel, autobench)  # type: ignore[arg-type]
+    composite = _composite(otel, autobench)
     assert composite.owns_native_spans("langchain", "chat") is False
     _chat(composite, "langchain", "agent")
     assert otel.spans == ["chat"] and autobench.spans == ["chat"]
@@ -72,12 +77,12 @@ def test_a_model_span_nobody_owns_goes_to_both() -> None:
 
 def test_alone_autobench_decides() -> None:
     autobench = _Backend(PYDANTIC)
-    composite = CompositeBackend(NoOpTelemetryBackend(), autobench)  # type: ignore[arg-type]
+    composite = _composite(NoOpTelemetryBackend(), autobench)
     assert composite.owns_native_spans("pydantic", "chat") is True
     assert composite.owns_native_spans("langchain", "chat") is False
 
 
 def test_other_operations_keep_either_owner() -> None:
-    composite = CompositeBackend(_Backend(PYDANTIC), _Backend({}))  # type: ignore[arg-type]
+    composite = _composite(_Backend(PYDANTIC), _Backend({}))
     assert composite.owns_native_spans("pydantic", "run_agent") is True
     assert composite.owns_native_spans("pydantic", "call_tool") is True

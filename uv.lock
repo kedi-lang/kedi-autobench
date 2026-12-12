@@ -97,7 +97,7 @@ wheels = [
 
 [[package]]
 name = "autobench"
-version = "0.6.1"
+version = "0.6.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -107,9 +107,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "rich" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e0/ec/5868c23e782f687b0b3f9178b6910bae27b54a6a019b118858827f02420a/autobench-0.6.1.tar.gz", hash = "sha256:5c7a210ee5557546dba23baecd1167758c387e1e6059b0c5e869c089a20a9b16", size = 764453, upload-time = "2026-12-04T15:48:07.817Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/89/42/7f1c553ffefe6850d4c1b689992a06a628c092bdf41e2da598007b3685e2/autobench-0.6.2.tar.gz", hash = "sha256:ab4feb50f69ff093835036d2a55ba3c99ddf59146a35a48b97d5a4f55e037fc3", size = 767453, upload-time = "2026-12-12T23:08:09.902Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/01/38/869e2282d53078712da41f41a263ffdb337b2fe809e72d12bf916ee65bd9/autobench-0.6.1-py3-none-any.whl", hash = "sha256:8d6bf4b174a12a421e93541332ffa9685c9d74e25649b1663e056baf1df48be8", size = 349206, upload-time = "2026-12-04T15:48:05.609Z" },
+    { url = "https://files.pythonhosted.org/packages/59/a3/4c9b56658c795fa8327834def247f743b75dbd035c943d45ce3002b2a7f3/autobench-0.6.2-py3-none-any.whl", hash = "sha256:1af3c6d28f5f3b869214c18c4059fcd8291e793b195444c52f0615151cd2d15c", size = 349206, upload-time = "2026-12-12T23:08:05.496Z" },
 ]
 
 [[package]]
@@ -1085,7 +1085,7 @@ wheels = [
 
 [[package]]
 name = "kedi-autobench"
-version = "0.1.5"
+version = "0.1.6"
 source = { editable = "." }
 dependencies = [
     { name = "autobench" },
@@ -1110,9 +1110,9 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "autobench", specifier = ">=0.6.1,<0.7" },
+    { name = "autobench", specifier = ">=0.6.2,<0.7" },
     { name = "kedi", specifier = ">=0.1.1,<0.3" },
-    { name = "pydantic-ai", marker = "extra == 'pydantic-ai'", specifier = ">=2.66.0,<2.79" },
+    { name = "pydantic-ai", marker = "extra == 'pydantic-ai'", specifier = ">=2.66.0,<2.82" },
 ]
 provides-extras = ["pydantic-ai"]
 
