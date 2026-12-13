@@ -19,7 +19,7 @@ from kedi.telemetry import (
 
 from kedi_autobench.backend import AutobenchBackend, Capture, CompositeBackend
 
-_VERSION = "0.1.6"
+_VERSION = "0.1.7"
 
 
 class Kedi:
