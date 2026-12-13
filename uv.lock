@@ -97,7 +97,7 @@ wheels = [
 
 [[package]]
 name = "autobench"
-version = "0.6.2"
+version = "0.7.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -107,9 +107,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "rich" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/89/42/7f1c553ffefe6850d4c1b689992a06a628c092bdf41e2da598007b3685e2/autobench-0.6.2.tar.gz", hash = "sha256:ab4feb50f69ff093835036d2a55ba3c99ddf59146a35a48b97d5a4f55e037fc3", size = 767453, upload-time = "2026-12-12T23:08:09.902Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/58/8f/dd652be140467e66c9ef63a071a2d4bf29d98d6501d326aff6a899b9f7be/autobench-0.7.0.tar.gz", hash = "sha256:278979f15f0389545051e5b1cf39d5d620f1ec791fb3f8a347c7ad8b30e16c5c", size = 781781, upload-time = "2026-12-13T10:32:12.57Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/59/a3/4c9b56658c795fa8327834def247f743b75dbd035c943d45ce3002b2a7f3/autobench-0.6.2-py3-none-any.whl", hash = "sha256:1af3c6d28f5f3b869214c18c4059fcd8291e793b195444c52f0615151cd2d15c", size = 349206, upload-time = "2026-12-12T23:08:05.496Z" },
+    { url = "https://files.pythonhosted.org/packages/df/f5/069e4cd1c527a13804a53bf79e9b2eb49869db77df445586280af1106954/autobench-0.7.0-py3-none-any.whl", hash = "sha256:d021dfa61b5d4ce13e6cdc220076f58619a44620bb66cd55534b4f4b962a4301", size = 355538, upload-time = "2026-12-13T10:32:09.643Z" },
 ]
 
 [[package]]
@@ -1085,7 +1085,7 @@ wheels = [
 
 [[package]]
 name = "kedi-autobench"
-version = "0.1.6"
+version = "0.1.7"
 source = { editable = "." }
 dependencies = [
     { name = "autobench" },
@@ -1110,7 +1110,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "autobench", specifier = ">=0.6.2,<0.7" },
+    { name = "autobench", specifier = ">=0.7.0,<0.8" },
     { name = "kedi", specifier = ">=0.1.1,<0.3" },
     { name = "pydantic-ai", marker = "extra == 'pydantic-ai'", specifier = ">=2.66.0,<2.82" },
 ]
