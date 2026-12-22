@@ -3,7 +3,7 @@
 Kedi-owned telemetry adapter for Autobench. It composes with the backend already installed in
 Kedi, emits Kedi lifecycle evidence into ABP, and conditionally restores the backend slot it owns.
 
-Requires Autobench `>=0.7.0,<0.8` and Kedi `>=0.1.1,<0.3`.
+Requires Autobench `>=0.7.2,<0.8` and Kedi `>=0.1.1,<0.3`.
 
 ```bash
 pip install kedi-autobench
